@@ -1,15 +1,3 @@
-"""
-main_ej1.py — Ejercicio 1 (versión final, compatible y mejorada)
-Incluye:
-- Carga de mp3
-- Preprocesamiento (LPF FIR + submuestreo)
-- Respuesta al impulso
-- Polos y ceros
-- Respuesta en frecuencia
-- Espectrogramas antes/después
-- Diagrama en bloques
-"""
-
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -19,18 +7,13 @@ import soundfile as sf
 
 from scripts.preprocesamiento import preprocesar_audio
 
-# -------------------------
-# CONFIGURACIÓN
-# -------------------------
 AUDIO_FOLDER = "audio"
 M = 8                     # submuestreo
 CUTOFF = 2500.0           # Hz
 NUMTAPS = 401             # FIR taps
 SPECT_WIN = 1024          # espectrograma
 
-# -------------------------
-# BUSCAR ARCHIVO MP3
-# -------------------------
+# Busca archivo MP3
 files = [f for f in os.listdir(AUDIO_FOLDER) if f.lower().endswith(".mp3")]
 if not files:
     raise FileNotFoundError("No hay .mp3 en la carpeta audio/.")
@@ -38,24 +21,18 @@ if not files:
 audio_file = os.path.join(AUDIO_FOLDER, files[0])
 print("Usando archivo:", audio_file)
 
-# -------------------------
-# CARGA DE AUDIO
-# -------------------------
+# Carga de audio
 x, fs = librosa.load(audio_file, sr=None, mono=True)
 fs = int(fs)
 print(f"Frecuencia original: {fs} Hz | Duración: {len(x)/fs:.2f} s")
 
-# -------------------------
-# PREPROCESAMIENTO
-# -------------------------
+# Preprocesamiento
 y_ds, fs_ds, h, x_filt = preprocesar_audio(
     x, fs, cutoff=CUTOFF, numtaps=NUMTAPS, M=M
 )
 print(f"Señal submuestreada a {fs_ds:.1f} Hz | muestras: {len(y_ds)}")
 
-# ===============================================================
-# 1) RESPUESTA AL IMPULSO — COMPATIBLE CON TODAS LAS VERSIONES
-# ===============================================================
+# Respuesta al impulso
 plt.figure(figsize=(14,4))
 
 markerline, stemlines, baseline = plt.stem(h)
@@ -70,9 +47,7 @@ plt.grid(True, linestyle="--", alpha=0.5)
 plt.tight_layout()
 plt.show()
 
-# ===============================================================
-# 2) DIAGRAMA DE CEROS — PROFESIONAL
-# ===============================================================
+# Diagrama de ceros
 zeros = np.roots(h)
 
 plt.figure(figsize=(7,7))
@@ -97,9 +72,7 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-# ===============================================================
-# 3) RESPUESTA EN FRECUENCIA — CLARA Y LIMPIA
-# ===============================================================
+# Respuesta en frecuencia
 w, H = sig.freqz(h, worN=4096)
 freqs = w * fs / (2*np.pi)
 mag_db = 20*np.log10(np.maximum(np.abs(H), 1e-12))
@@ -118,9 +91,7 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-# ===============================================================
-# 4) ESPECTROGRAMAS — PRO
-# ===============================================================
+# Espectrogramas
 f1, t1, S1 = sig.spectrogram(x, fs=fs, nperseg=SPECT_WIN, noverlap=SPECT_WIN//2)
 f2, t2, S2 = sig.spectrogram(x_filt, fs=fs, nperseg=SPECT_WIN, noverlap=SPECT_WIN//2)
 
