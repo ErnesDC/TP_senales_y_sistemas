@@ -7,7 +7,7 @@ import soundfile as sf
 
 from scripts.preprocesamiento import preprocesar_audio
 
-AUDIO_FOLDER = "audio"
+AUDIO_FOLDER = "audios"
 M = 8                     # submuestreo
 CUTOFF = 2500.0           # Hz
 NUMTAPS = 401             # FIR taps
@@ -28,7 +28,7 @@ print(f"Frecuencia original: {fs} Hz | Duración: {len(x)/fs:.2f} s")
 
 # Preprocesamiento
 y_ds, fs_ds, h, x_filt = preprocesar_audio(
-    x, fs, cutoff=CUTOFF, numtaps=NUMTAPS, M=M
+    x, fs, cutoff = CUTOFF, numtaps = NUMTAPS, M = M
 )
 print(f"Señal submuestreada a {fs_ds:.1f} Hz | muestras: {len(y_ds)}")
 
